@@ -16,3 +16,8 @@
 ### Fixed
 
 - Aligned the audit and runtime phase labels for training and test pair-display flows.
+
+
+### 2026-12-12 audit
+
+Instructions hide the ordered symbols. Score each attempt independently, counting missed trials as incorrect. Training repeats with fresh sides until all four pairs reach 80% or the third attempt ends. Short profiles run each block once (8 + 8 + 4 + 4 + 12). The formal trial_per_block value 42 is the rounded-up framework average. The actual minimum is 4 × 40 + 48. Final accuracy uses only the no-feedback test. Use subject_id, run_mode, block_id and trial_index to align exports.

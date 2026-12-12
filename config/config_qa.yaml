@@ -143,7 +143,7 @@ task:
   fixation_duration_s: 0.25
   feedback_duration_s: 0.35
   iti_duration_s: 0.15
-  block_repeat_limit: 3
+  block_repeat_limit: 1
   seed_mode: same_across_sub
   overall_seed: 52052
   delta: 0.0
@@ -171,17 +171,17 @@ stimuli:
 
       QA run: same block structure, shorter timing.
       You will learn which Hiragana symbol comes first in each pair.
-      The symbols you will see are: {chain_symbols}
+      The order is hidden. Use feedback to learn it.
       Use Z for the left symbol and M for the right symbol.
       Training blocks give feedback after every choice.
       The final test has no feedback.
 
-      Training blocks repeat until every premise pair reaches {training_threshold_pct} accuracy.
+      Aim for {training_threshold_pct} on each pair. Each block has at most {repeat_limit} attempts.
       Press SPACE to begin.
     font: Arial
     color: white
     height: 26
-    wrapWidth: 1060
+    wrapWidth: 928
     pos: [0, 18]
 
   training_block_intro_text:
@@ -191,7 +191,7 @@ stimuli:
 
       This block has {trial_count} training trials.
       You will get feedback after each choice.
-      The block repeats until every premise pair reaches {threshold_pct} accuracy.
+      Goal: {threshold_pct} on each pair. Maximum attempts: {repeat_limit}.
 
       Press SPACE to start.
     font: Arial
@@ -294,7 +294,7 @@ stimuli:
     text: |
       Final test complete
 
-      Overall accuracy: {overall_accuracy_pct}
+      Test accuracy: {overall_accuracy_pct}
       Mean correct RT: {mean_correct_rt_ms}
       Timeouts: {timeout_count}
 

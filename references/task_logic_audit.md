@@ -53,7 +53,7 @@
 
 1. State name: `instruction`
    - Onset trigger: experiment onset
-   - Stimuli shown: task instructions, five symbols preview, key mapping
+   - Stimuli shown: task instructions, hidden hierarchy, key mapping
    - Valid keys: continue key
    - Timeout behavior: wait indefinitely for continue
    - Next state: `block_intro`
@@ -174,9 +174,9 @@ Also document where participant-facing condition text/stimuli are defined:
 
 - Screen name: `instruction`
   - Stimulus IDs shown together: `instruction_text`
-  - Layout anchors (`pos`): centered text block with the symbol preview placed beneath the main paragraph
-  - Size/spacing (`height`, width, wrap): instruction text wraps to ~1000 px; symbol preview uses larger glyph height
-  - Readability/overlap checks: keep the symbol preview separated from the paragraph by vertical spacing
+  - Layout anchors (`pos`): centered instructions with a hidden ordering
+  - Size/spacing (`height`, width, wrap): instruction text wraps at 928 px
+  - Readability/overlap checks: do not reveal the chain before training
   - Rationale: the participant needs the key mapping and the fact that there are five symbols, without exposing the learned order
 - Screen name: `trial_pair`
   - Stimulus IDs shown together: `pair_left_symbol`, `pair_right_symbol`, `pair_prompt_text`
@@ -240,3 +240,8 @@ Also document where participant-facing condition text/stimuli are defined:
 
 - Participant-facing labels/instructions/options should be config-defined whenever possible.
 - `src/run_trial.py` should not hardcode participant-facing text that would require code edits for localization.
+
+
+### 2026-12-12 audit
+
+Instructions hide the ordered symbols. Score each attempt independently, counting missed trials as incorrect. Training repeats with fresh sides until all four pairs reach 80% or the third attempt ends. Short profiles run each block once (8 + 8 + 4 + 4 + 12). The formal trial_per_block value 42 is the rounded-up framework average. The actual minimum is 4 × 40 + 48. Final accuracy uses only the no-feedback test. Use subject_id, run_mode, block_id and trial_index to align exports.

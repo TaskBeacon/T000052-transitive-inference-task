@@ -366,7 +366,7 @@ def summarize_training_block(trials: list[dict[str, Any]], *, threshold: float =
         pair_accuracy[pair_id] = (counts["correct"] / total) if total else 0.0
 
     overall = summarize_trials(trials)
-    criterion_met = bool(pair_accuracy) and all(acc >= float(threshold) for acc in pair_accuracy.values())
+    criterion_met = set(pair_accuracy) == {"AB", "BC", "CD", "DE"} and all(acc >= float(threshold) for acc in pair_accuracy.values())
     return {
         **overall,
         "pair_accuracy": pair_accuracy,
@@ -400,3 +400,12 @@ def format_pair_accuracy_lines(summary: dict[str, Any]) -> str:
             lines.append(f"{pair_id}: {acc * 100:.0f}%")
 
     return "   ".join(lines)
+
+
+def plan_attempt(trials, attempt):
+    planned = []
+    for spec in trials:
+        rng = _trial_rng(spec["seed"], spec["block_idx"], spec["trial_index_in_block"],
+                         attempt, salt=13 if spec["block_kind"] == "training" else 23)
+        planned.append({**spec, "block_attempt": attempt, "correct_left": rng.random() < 0.5})
+    return planned

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import random
 from functools import partial
 from typing import Any
 
@@ -26,17 +25,6 @@ def _parse_response_key(value: Any) -> str:
     if value is None:
         return ""
     return str(value).strip().lower()
-
-
-def _trial_rng(seed: int, block_idx: int, trial_index_in_block: int, attempt_idx: int, salt: int = 0) -> random.Random:
-    mixed = (
-        (int(seed) + 1) * 1_000_003
-        + (int(block_idx) + 1) * 10_009
-        + (int(trial_index_in_block) + 1) * 1_009
-        + (int(attempt_idx) + 1) * 97
-        + int(salt) * 31
-    )
-    return random.Random(mixed % (2**32))
 
 
 def _response_trigger_map(settings: Any, left_key: str, right_key: str) -> dict[str, Any]:
@@ -89,8 +77,7 @@ def run_trial(
     iti_duration_s = _coerce_float(getattr(settings, "iti_duration_s", DEFAULT_ITI_DURATION_S), DEFAULT_ITI_DURATION_S)
     fixation_duration_s = _coerce_float(getattr(settings, "fixation_duration_s", 0.4), 0.4)
 
-    rng = _trial_rng(seed, block_idx_val, int(trial_spec.get("trial_index_in_block", 0)), block_attempt, salt=13 if phase == "training" else 23)
-    if rng.random() < 0.5:
+    if trial_spec["correct_left"]:
         left_symbol = correct_symbol
         right_symbol = foil_symbol
         correct_side = "left"
@@ -102,6 +89,9 @@ def run_trial(
         correct_key = right_key
 
     trial_data: dict[str, Any] = {
+        "subject_id": settings.subject_id,
+        "run_mode": settings.run_mode,
+        "seed": seed,
         "trial_id": trial_id,
         "trial_index_in_block": int(trial_spec.get("trial_index_in_block", 0)),
         "block_id": block_id_val,
@@ -210,7 +200,7 @@ def run_trial(
         {
             "responded": bool(response_key),
             "response_key": response_key,
-            "response_rt": float(response_rt) if isinstance(response_rt, (int, float)) else None,
+            "response_rt": float(response_rt) if not timed_out and isinstance(response_rt, (int, float)) else None,
             "response_correct": response_correct,
             "timed_out": timed_out,
             "selected_symbol": selected_symbol,

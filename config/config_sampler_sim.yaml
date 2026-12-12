@@ -140,11 +140,11 @@ task:
       - pair_id: AE
         repeat: 2
   training_accuracy_threshold: 0.8
-  response_window_s: 1.4
-  fixation_duration_s: 0.2
-  feedback_duration_s: 0.3
-  iti_duration_s: 0.12
-  block_repeat_limit: 3
+  response_window_s: 0.45
+  fixation_duration_s: 0.05
+  feedback_duration_s: 0.08
+  iti_duration_s: 0.05
+  block_repeat_limit: 1
   seed_mode: same_across_sub
   overall_seed: 52052
   delta: 0.0
@@ -172,17 +172,17 @@ stimuli:
 
       Sampler smoke test: same block structure, shorter timing.
       You will learn which Hiragana symbol comes first in each pair.
-      The symbols you will see are: {chain_symbols}
+      The order is hidden. Use feedback to learn it.
       Use Z for the left symbol and M for the right symbol.
       Training blocks give feedback after every choice.
       The final test has no feedback.
 
-      Training blocks repeat until every premise pair reaches {training_threshold_pct} accuracy.
+      Aim for {training_threshold_pct} on each pair. Each block has at most {repeat_limit} attempts.
       Press SPACE to begin.
     font: Arial
     color: white
     height: 26
-    wrapWidth: 1060
+    wrapWidth: 928
     pos: [0, 18]
 
   training_block_intro_text:
@@ -192,7 +192,7 @@ stimuli:
 
       This block has {trial_count} training trials.
       You will get feedback after each choice.
-      The block repeats until every premise pair reaches {threshold_pct} accuracy.
+      Goal: {threshold_pct} on each pair. Maximum attempts: {repeat_limit}.
 
       Press SPACE to start.
     font: Arial
@@ -295,7 +295,7 @@ stimuli:
     text: |
       Final test complete
 
-      Overall accuracy: {overall_accuracy_pct}
+      Test accuracy: {overall_accuracy_pct}
       Mean correct RT: {mean_correct_rt_ms}
       Timeouts: {timeout_count}
 
@@ -351,7 +351,7 @@ sim:
       test_transitive_hit_rate: 0.88
       test_anchor_hit_rate: 0.93
       timeout_rate: 0.02
-      rt_mean_s: 0.95
-      rt_sd_s: 0.22
+      rt_mean_s: 0.21
+      rt_sd_s: 0.03
       rt_min_s: 0.18
-      continue_rt_s: 0.5
+      continue_rt_s: 0.2

@@ -25,6 +25,7 @@ from src.utils import (
     DEFAULT_CONTINUE_KEY,
     DEFAULT_TRAINING_THRESHOLD,
     build_session_plan,
+    plan_attempt,
     format_pair_accuracy_lines,
     summarize_block_trials,
     summarize_trials,
@@ -134,7 +135,7 @@ def _run_block(
                 repeat_limit=repeat_limit,
             )
 
-            attempt_conditions = [{**trial_spec, "block_attempt": block_attempt} for trial_spec in block_trials]
+            attempt_conditions = plan_attempt(block_trials, block_attempt)
             attempt_block = (
                 BlockUnit(
                     block_id=attempt_block_id,
@@ -144,13 +145,13 @@ def _run_block(
                     keyboard=kb,
                     n_trials=len(attempt_conditions),
                 )
-                .add_condition(attempt_conditions)
+                .add_condition(list(range(len(attempt_conditions))))
                 .run_trial(
                     lambda win_arg, kb_arg, settings_arg, condition_arg: run_trial(
                         win_arg,
                         kb_arg,
                         settings_arg,
-                        condition=condition_arg,
+                        condition=attempt_conditions[condition_arg],
                         stim_bank=stim_bank,
                         trigger_runtime=trigger_runtime,
                         block_id=attempt_block_id,
@@ -159,6 +160,8 @@ def _run_block(
                 )
             )
             attempt_trials = attempt_block.get_all_data()
+            for row in attempt_trials:
+                row["condition"] = row["condition_id"]
             all_data.extend(attempt_trials)
 
             summary = summarize_block_trials(attempt_trials, threshold=threshold)
@@ -227,7 +230,7 @@ def _run_block(
             trial_count=len(block_trials),
         )
 
-        test_conditions = [{**trial_spec, "block_attempt": 1} for trial_spec in block_trials]
+        test_conditions = plan_attempt(block_trials, 1)
         test_block = (
             BlockUnit(
                 block_id=block_id,
@@ -237,13 +240,13 @@ def _run_block(
                 keyboard=kb,
                 n_trials=len(test_conditions),
             )
-            .add_condition(test_conditions)
+            .add_condition(list(range(len(test_conditions))))
             .run_trial(
                 lambda win_arg, kb_arg, settings_arg, condition_arg: run_trial(
                     win_arg,
                     kb_arg,
                     settings_arg,
-                    condition=condition_arg,
+                    condition=test_conditions[condition_arg],
                     stim_bank=stim_bank,
                     trigger_runtime=trigger_runtime,
                     block_id=block_id,
@@ -251,7 +254,9 @@ def _run_block(
                 )
             )
         )
-        all_data.extend(test_block.get_all_data())
+        for row in test_block.get_all_data():
+            row["condition"] = row["condition_id"]
+            all_data.append(row)
 
         trigger_runtime.send(settings.triggers.get("block_end"))
 
@@ -286,6 +291,7 @@ def run(options):
         if options.mode in ("qa", "sim") and output_dir is not None:
             settings.save_path = str(output_dir)
         settings.add_subinfo(subject_data)
+        settings.run_mode = options.mode
 
         if options.mode == "qa" and output_dir is not None:
             output_dir.mkdir(parents=True, exist_ok=True)
@@ -310,6 +316,7 @@ def run(options):
         threshold = float(getattr(settings, "training_accuracy_threshold", DEFAULT_TRAINING_THRESHOLD))
 
         trigger_runtime.send(settings.triggers.get("exp_onset"))
+        trigger_runtime.send(settings.triggers.get("instruction_onset"))
         _show_text(
             stim_bank,
             win,
@@ -348,7 +355,7 @@ def run(options):
                 threshold=threshold,
             )
 
-        total_summary = summarize_trials(all_data)
+        total_summary = summarize_trials([r for r in all_data if r["block_kind"] == "test"])
         trigger_runtime.send(settings.triggers.get("good_bye_onset"))
         _show_text(
             stim_bank,
